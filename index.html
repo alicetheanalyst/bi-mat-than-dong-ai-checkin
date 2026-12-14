@@ -211,7 +211,7 @@ const CONFIG = {
   date: '',                              // để trống: không in ngày lên ảnh
   fileName: 'than-dong-ai-checkin.jpg',
   frameSrc: 'frame-v9.webp',             // khung 1080x1350, ô ảnh trong suốt, nhân vật nhỏ ở dải dưới, ô ảnh lớn
-  demo: true,                            // true: không tải gì lên, chỉ mô phỏng
+  demo: window.top !== window.self,      // trong khung xem claude.ai: mô phỏng; trên trang thật: chạy thật
   messengerUrl: 'https://m.me/?ref=checkin-20-12',            // tạm: https://m.me/<username-fanpage>?ref=checkin-20-12
   captions: [                            // kho caption: mỗi ảnh lấy ngẫu nhiên 1 câu, hashtag tự gắn ở cuối
     'Sáng nay cả nhà cùng khám phá "Bí mật thần đồng AI", để con hiểu AI, dùng AI và dám nghĩ dự án của riêng mình.',
