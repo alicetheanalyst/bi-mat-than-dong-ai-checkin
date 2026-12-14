@@ -82,6 +82,8 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 .pCard{border:1px solid var(--line);border-radius:10px;overflow:hidden}.pCard img{display:block;width:100%}
 .pMeta{padding:8px 10px;display:flex;flex-direction:column;background:light-dark(#f0f2f5,#18344f)}
 .url{font:13px/1.4 ui-monospace,monospace;overflow-wrap:anywhere;margin:6px 0 0}
+.steps3{margin:-4px 0 0;padding:10px 14px 10px 34px;background:var(--card);border-radius:14px;font-size:14px;line-height:1.5}
+.steps3 li::marker{font-weight:900;color:var(--sun)}
 .capbox{background:var(--card);border:2px dashed var(--sun);border-radius:16px;padding:12px 14px}
 .capbox p{margin:8px 0 0;font-size:15px;line-height:1.45}
 .linkish{appearance:none;background:none;border:0;color:var(--soft);font:800 15px Nunito,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px}
@@ -148,7 +150,11 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
     <img class="shot" id="shot" alt="Ảnh của bạn trong khung chương trình">
     <div class="capbox"><span class="glabel">Caption cho bài đăng</span><p id="capText"></p></div>
     <button class="btn fb" id="share">Chép caption &amp; Đăng Facebook</button>
-    <p class="small soft" style="text-align:center;margin-top:-6px">Chọn <b>Facebook</b>. Trong ô viết bài: <b>nhấn giữ, chọn Dán</b> rồi bấm <b>Đăng</b>.</p>
+    <ol class="steps3">
+      <li>Chọn <b>Facebook</b></li>
+      <li>Nhấn giữ ô viết bài, chọn <b>Dán</b></li>
+      <li>Để chế độ <b>Công khai</b> rồi bấm <b>Đăng</b></li>
+    </ol>
     <button class="btn fb" id="share2" hidden>Đăng Facebook</button>
     <p class="small soft" id="shareMsg" aria-live="polite" style="text-align:center"></p>
     <div class="box demoBox" id="demoBox" hidden>
