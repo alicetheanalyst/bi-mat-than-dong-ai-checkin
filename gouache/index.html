@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check-in Bí mật thần đồng AI - bản gouache</title>
+<meta name="claude:search" content="Demo web app photobooth check-in tự phục vụ cho hội thảo phụ huynh. Phụ huynh mở trên điện thoại, chụp ảnh, ảnh được ghép ngay vào khung chương trình có robot và hai bạn nhỏ 3D nhỏ ở dải dưới, ô ảnh lớn, rồi bấm một nút để mở sẵn bài đăng Facebook có ảnh và hashtag, đăng xong thì nhận quà. Giao diện xanh trời tươi sáng, minh họa robot cùng hai bạn nhỏ, bóng đèn ý tưởng, tên lửa vẽ tay kiểu tranh sách thiếu nhi gouache, nút bo tròn to.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap">
+<style>
+/* VOICE: vui, nhanh, rõ như một app học tập cho trẻ; mỗi màn hình chỉ một việc
+   IDEA: tấm vé check-in sự kiện có khung ảnh, đi qua 3 trạm: Chụp, Đăng, Nhận cẩm nang
+   PICTURE: robot 3D trên nền công nghệ ở màn chào; chính ảnh phụ huynh trong khung robot ở các bước sau
+   COLOUR and TYPE: xanh trời đậm làm nền, vàng nắng làm điểm nhấn, san hô cho nút phụ; Nunito 900
+   LAYOUT: một cột cho điện thoại, nút to ở đáy tầm ngón cái, thanh 3 bước ở trên */
+:root{color-scheme:light dark;
+--bg:light-dark(#eaf6ff,#0b2338);--card:light-dark(#ffffff,#12324f);--ink:light-dark(#0b2338,#eef7ff);--soft:light-dark(#4f6478,#a9c1d6);
+--blue:#1593e6;--blueD:#0a6db0;--sun:#ffc531;--sunD:#d99a00;--coral:#ff6b5a;--coralD:#d1493a;--line:light-dark(#d4e6f5,#21486b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:16px 16px 24px}
+.steps{display:flex;gap:6px;align-items:center;margin-bottom:14px}
+.steps span{flex:1;height:10px;border-radius:99px;background:var(--line);transition:background .3s}
+.steps span.on{background:var(--sun)}
+.screen{display:none;flex:1;flex-direction:column;gap:14px}
+.screen.on{display:flex;animation:pop .28s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){.screen.on{animation:none}}
+h1{font-size:34px;line-height:1.05;font-weight:900;margin:0;text-wrap:balance}
+h2{font-size:26px;line-height:1.1;font-weight:900;margin:0;text-wrap:balance}
+p{margin:0}.soft{color:var(--soft)}.small{font-size:13px}
+.hero{background:linear-gradient(180deg,#4fc0ee,#1593e6 55%,#0f7fcd);color:#fff;border-radius:28px;overflow:hidden;position:relative;box-shadow:0 10px 30px #0a6db040}
+.hero img{display:block;width:100%;height:auto;aspect-ratio:1080/603;object-fit:cover}
+.hero .txt{position:absolute;left:0;right:0;top:0;padding:18px 20px 40px;background:linear-gradient(180deg,#0a4f8acc,#0a4f8a00)}
+.hero h1{color:#fff;text-shadow:0 2px 10px #06325a80}
+.hero .sub{margin-top:4px;text-shadow:0 1px 6px #06325a90}
+.hero .tag{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;bottom:12px;background:var(--sun);color:#0b2338;font-weight:900;border-radius:99px;padding:6px 14px;box-shadow:0 4px 0 var(--sunD)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trio div{background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;padding:10px 6px;text-align:center;font-weight:800;font-size:14px}
+.trio b{display:block;font-size:22px;color:var(--blue)}
+.giftcard{display:flex;gap:14px;align-items:center;background:var(--card);border:2px solid var(--sun);border-radius:20px;padding:14px 16px}
+.giftcard .book{flex:none;width:96px;height:96px;border-radius:20px;box-shadow:0 6px 16px #0a6db040}
+.giftcard b{display:block;font-size:19px;line-height:1.2;margin:4px 0}
+.glabel{display:inline-block;background:var(--sun);color:#0b2338;font-weight:900;font-size:13px;border-radius:99px;padding:2px 10px}
+.btn{appearance:none;border:0;font:900 19px/1 Nunito,system-ui,sans-serif;border-radius:18px;padding:19px 18px;width:100%;cursor:pointer;color:#fff;background:var(--blue);box-shadow:0 5px 0 var(--blueD);transition:transform .08s,box-shadow .08s;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;text-decoration:none;min-height:58px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--blueD)}
+.btn:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.btn.sun{background:var(--sun);color:#0b2338;box-shadow:0 5px 0 var(--sunD)}.btn.sun:active{box-shadow:0 1px 0 var(--sunD)}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);font-size:17px;padding:15px}
+.btn.fb{background:#1877f2;box-shadow:0 5px 0 #0d55b5}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.push{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+.cam{position:relative;border-radius:24px;overflow:hidden;background:#000;aspect-ratio:4/5}
+.cam{background:#1593e6}
+.cam video{position:absolute;left:1.85%;top:9.48%;width:96.3%;height:72.59%;object-fit:cover;object-position:50% 28%}
+.cam video.mirror{transform:scaleX(-1)}
+.cam .ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.count{position:absolute;inset:0;display:grid;place-items:center;font:900 120px/1 Nunito,sans-serif;color:#fff;text-shadow:0 4px 18px #0008;pointer-events:none}
+.shutter{width:84px;height:84px;border-radius:50%;border:6px solid #fff;background:var(--coral);box-shadow:0 0 0 4px var(--coral),0 6px 0 4px var(--coralD);cursor:pointer;margin:6px auto 0;display:block}
+.shutter:active{transform:scale(.94)}.shutter:focus-visible{outline:4px solid var(--sun);outline-offset:6px}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{appearance:none;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 15px Nunito,sans-serif;border-radius:99px;padding:10px 14px;min-height:44px;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#0b2338}
+.shot{width:100%;border-radius:20px;display:block;box-shadow:0 8px 24px #0b233833;background:var(--card)}
+.box{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 16px}
+ol.how{margin:6px 0 0;padding-left:22px}ol.how li{margin:4px 0}
+.warn{border-color:var(--coral)}
+.gift .book{width:170px;height:170px;display:block;margin:4px auto 0;border-radius:32px;box-shadow:0 10px 28px #0a6db050}
+.step{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:-4px}
+.step .num{flex:none;width:32px;height:32px;border-radius:50%;background:var(--sun);color:#0b2338;font-weight:900;display:grid;place-items:center}
+.step.done .num{background:#22b35e;color:#fff}.step.done .num::before{content:"✓"}.step.done .num{font-size:0}.step.done .num::before{font-size:18px}
+.btn.msg{background:linear-gradient(135deg,#00b2ff,#7a5cff);box-shadow:0 5px 0 #4b3bb8}
+.demo{font-size:13px;color:var(--soft);text-align:center;margin-top:14px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.post{background:light-dark(#fff,#0f2a43);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
+.pHead{font-size:14px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:8px}
+.pText{font-size:15px}.pTag{color:#1877f2;font-weight:800;margin:4px 0 8px}
+.pCard{border:1px solid var(--line);border-radius:10px;overflow:hidden}.pCard img{display:block;width:100%}
+.pMeta{padding:8px 10px;display:flex;flex-direction:column;background:light-dark(#f0f2f5,#18344f)}
+.url{font:13px/1.4 ui-monospace,monospace;overflow-wrap:anywhere;margin:6px 0 0}
+.steps3{margin:-4px 0 0;padding:10px 14px 10px 34px;background:var(--card);border-radius:14px;font-size:14px;line-height:1.5}
+.steps3 li::marker{font-weight:900;color:var(--sun)}
+.capbox{background:var(--card);border:2px dashed var(--sun);border-radius:16px;padding:12px 14px}
+.capbox p{margin:8px 0 0;font-size:15px;line-height:1.45}
+.linkish{appearance:none;background:none;border:0;color:var(--soft);font:800 15px Nunito,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="steps" aria-hidden="true"><span id="s1"></span><span id="s2"></span><span id="s3"></span></div>
+
+  <!-- 1. Chào -->
+  <section class="screen on" id="welcome">
+    <div class="hero">
+      <img src="hero-gouache.jpg" alt="" width="1080" height="603">
+      <div class="txt">
+        <h1>Bí mật thần đồng AI</h1>
+      </div>
+      <span class="tag">Check-in nhận quà</span>
+    </div>
+    <div class="trio"><div><b>1</b>Chụp</div><div><b>2</b>Đăng</div><div><b>3</b>Nhận cẩm nang</div></div>
+    <div class="giftcard">
+      <img class="book" src="camnang-gouache.jpg" alt="" width="360" height="360">
+      <div>
+        <span class="glabel">Quà tặng khi check-in</span>
+        <b>Cẩm nang “30 dự án khởi nghiệp AI”</b>
+        <p class="small soft">Gửi ngay qua Messenger của fanpage, đọc trên điện thoại cùng con.</p>
+      </div>
+    </div>
+    <div class="push">
+      <button class="btn" id="openCam">Mở camera</button>
+      <label class="btn ghost" for="pick">Chọn ảnh có sẵn</label>
+    </div>
+  </section>
+
+  <!-- 2. Camera -->
+  <section class="screen" id="camera">
+    <h2>Cả nhà vào khung nhé!</h2>
+    <div class="cam">
+      <video id="vid" playsinline muted autoplay class="mirror"></video>
+      <canvas class="ov" id="ov" width="1080" height="1350"></canvas>
+      <div class="count" id="count" aria-live="assertive"></div>
+    </div>
+    <div class="tools">
+      <button class="pill" id="flip">Đổi camera</button>
+      <button class="pill" id="timer" aria-pressed="false">Hẹn giờ 3s</button>
+    </div>
+    <button class="shutter" id="snap" aria-label="Chụp ảnh"></button>
+    <button class="btn ghost" id="camBack">Quay lại</button>
+  </section>
+
+  <!-- 2b. Không mở được camera trực tiếp -->
+  <section class="screen" id="nocam">
+    <h2>Chụp bằng camera của máy</h2>
+    <div class="box warn"><p>Trình duyệt này không cho mở camera ngay trong trang. Bấm nút dưới, máy sẽ mở camera để bạn chụp, ảnh tự ghép khung sau khi chụp.</p></div>
+    <div class="push">
+      <label class="btn" for="snapFile">Chụp ảnh</label>
+      <label class="btn ghost" for="pick">Chọn ảnh có sẵn</label>
+      <button class="btn ghost" data-go="welcome">Quay lại</button>
+    </div>
+  </section>
+
+  <!-- 3. Kết quả + đăng -->
+  <section class="screen" id="result">
+    <h2>Đẹp quá! Giờ đăng lên Facebook</h2>
+    <img class="shot" id="shot" alt="Ảnh của bạn trong khung chương trình">
+    <div class="capbox"><span class="glabel">Caption cho bài đăng</span><p id="capText"></p></div>
+    <button class="btn fb" id="share">Chép caption &amp; Đăng Facebook</button>
+    <ol class="steps3">
+      <li>Chọn <b>Facebook</b></li>
+      <li>Nhấn giữ ô viết bài, chọn <b>Dán</b></li>
+      <li>Để chế độ <b>Công khai</b> rồi bấm <b>Đăng</b></li>
+    </ol>
+    <button class="btn fb" id="share2" hidden>Đăng Facebook</button>
+    <p class="small soft" id="shareMsg" aria-live="polite" style="text-align:center"></p>
+    <div class="box demoBox" id="demoBox" hidden>
+      <p class="small" style="font-weight:900">Mô phỏng: khung đăng bài Facebook sẽ hiện ra như sau</p>
+      <div class="post">
+        <p class="pHead">Tạo bài viết · <b>Công khai</b></p>
+        <p class="pText" id="pText"></p>
+        <div class="pCard"><img id="pImg" alt=""></div>
+        <button class="btn" id="mockPost" style="margin-top:12px">Đăng</button>
+      </div>
+    </div>
+    <button class="linkish" id="other">Không đăng được? Lưu ảnh để tự đăng</button>
+    <div class="box" id="manual" hidden>
+      <p style="font-weight:900">Đăng trong 3 bước</p>
+      <ol class="how">
+        <li>Lưu ảnh: bấm nút dưới, hoặc nhấn giữ vào ảnh rồi chọn Lưu ảnh.</li>
+        <li>Mở Facebook, tạo bài viết và chọn ảnh vừa lưu.</li>
+        <li>Nhấn giữ ô viết bài, chọn <b>Dán</b> (caption đã chép sẵn, kèm hashtag), để chế độ <b>Công khai</b>, rồi bấm Đăng.</li>
+      </ol>
+      <div class="row" style="margin-top:12px">
+        <button class="btn sun" id="save" style="font-size:16px">Lưu ảnh</button>
+        <button class="btn ghost" id="copyCap" style="font-size:16px">Chép caption</button>
+        <a class="btn ghost" id="openFb" href="https://www.facebook.com/" target="_blank" rel="noopener" style="font-size:16px">Mở Facebook</a>
+      </div>
+      <p class="small soft" id="saveMsg" style="margin-top:8px"></p>
+    </div>
+    <div class="row">
+      <button class="btn ghost" id="retake">Chụp lại</button>
+      <button class="btn sun" id="done">Đã đăng xong</button>
+    </div>
+  </section>
+
+  <!-- 4. Nhận cẩm nang -->
+  <section class="screen" id="gift">
+    <div class="gift" aria-hidden="true">
+      <img class="book" src="camnang-gouache.jpg" alt="" width="360" height="360">
+    </div>
+    <h2 style="text-align:center">Đăng xong rồi! Nhận ngay cẩm nang “30 dự án khởi nghiệp AI”</h2>
+    <div class="step" id="stepEbook">
+      <span class="num">✉</span>
+      <div><b>Nhận cẩm nang qua Messenger</b><p class="small soft">Bấm nút dưới, Messenger mở ra trò chuyện với fanpage Bí mật thần đồng AI. Làm theo tin nhắn của fanpage, cẩm nang (file PDF) sẽ được gửi ngay.</p></div>
+    </div>
+    <a class="btn msg" id="ebookBtn" href="#" target="_blank" rel="noopener">Nhận cẩm nang qua Messenger</a>
+    <div class="push">
+      <button class="btn ghost" id="again">Chụp thêm ảnh khác</button>
+    </div>
+  </section>
+
+  <p class="demo">Bản demo · ảnh không tải lên đâu cả · link Messenger đang để tạm · trong khung xem demo, nút Đăng chỉ mô phỏng</p>
+  <input type="file" id="pick" accept="image/*">
+  <input type="file" id="snapFile" accept="image/*" capture="user">
+  <canvas id="work" width="1080" height="1350" hidden></canvas>
+</div>
+
+<script>
+{
+const CONFIG = {
+  hashtag: '#BiMatThanDongAI',           // đã chốt 11/12/2026
+  program: 'BÍ MẬT THẦN ĐỒNG AI',
+  date: '',                              // để trống: không in ngày lên ảnh
+  fileName: 'than-dong-ai-checkin.jpg',
+  frameSrc: 'frame-gouache.webp',             // khung 1080x1350, ô ảnh trong suốt, nhân vật nhỏ ở dải dưới, ô ảnh lớn
+  demo: window.top !== window.self,      // trong khung xem claude.ai: mô phỏng; trên trang thật: chạy thật
+  messengerUrl: 'https://m.me/?ref=checkin-20-12',            // tạm: https://m.me/<username-fanpage>?ref=checkin-20-12
+  captions: [                            // kho caption: mỗi ảnh lấy ngẫu nhiên 1 câu, hashtag tự gắn ở cuối
+    'Sáng nay cả nhà cùng khám phá "Bí mật thần đồng AI", để con hiểu AI, dùng AI và dám nghĩ dự án của riêng mình.',
+    'Hành trang cho con trong thời đại AI bắt đầu từ hôm nay. Cảm ơn chương trình Bí mật thần đồng AI!',
+    'Ước mơ của con sẽ lớn hơn khi có AI đồng hành. Check-in cùng Bí mật thần đồng AI.',
+    'Cuối tuần đặc biệt: bố mẹ đi học trước để cùng con lớn lên trong thời đại AI. Có mặt tại Bí mật thần đồng AI!',
+    'Con không chỉ dùng công nghệ, con có thể tạo ra công nghệ. Hôm nay cả nhà check-in Bí mật thần đồng AI.',
+    'Một buổi sáng thật nhiều ý tưởng cho con và cho bố mẹ. Cảm ơn Bí mật thần đồng AI!',
+    'Muốn con tự tin với AI thì bố mẹ cũng cần hiểu AI. Đã có mặt tại Bí mật thần đồng AI.',
+    'Từ tò mò đến sáng tạo, hành trình của con bắt đầu từ những câu hỏi. Check-in Bí mật thần đồng AI.'
+  ]
+};
+const W = 1080, H = 1350;
+const HOLE = {x:14, y:122, w:1052, h:992, r:34};   // ô ảnh trong khung (hơi rộng hơn lỗ để không hở viền)
+const $ = id => document.getElementById(id);
+const screens = ['welcome','camera','nocam','result','gift'];
+const stepOf = {welcome:0,camera:1,nocam:1,result:2,gift:3};
+let stream = null, facing = 'user', timerOn = false, blob = null, downloads = null, frameImg = null;
+
+// caption: mỗi ảnh lấy ngẫu nhiên 1 câu trong kho, không lặp lại câu vừa dùng
+let capIdx=-1;
+function pickCaption(){
+  const n=CONFIG.captions.length; let k=Math.floor(Math.random()*n);
+  if (n>1 && k===capIdx) k=(k+1)%n;
+  capIdx=k; $('capText').textContent=caption();
+}
+const caption=()=>CONFIG.captions[Math.max(capIdx,0)]+' '+CONFIG.hashtag;
+// chép chữ: cách đồng bộ (giữ nguyên lượt bấm để mở bảng chia sẻ ngay sau) + cách mới
+function copyText(t){
+  let ok=false;
+  try{ const ta=document.createElement('textarea'); ta.value=t; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;top:0;left:0;opacity:0';
+       document.body.append(ta); ta.select(); ta.setSelectionRange(0,t.length); ok=document.execCommand('copy'); ta.remove(); }catch(e){}
+  navigator.clipboard?.writeText(t).catch(()=>{});
+  return ok;
+}
+$('ebookBtn').href = CONFIG.messengerUrl;
+$('ebookBtn').addEventListener('click', ()=>$('stepEbook').classList.add('done'));
+
+function go(name){
+  for (const s of screens) $(s).classList.toggle('on', s === name);
+  const k = stepOf[name];
+  ['s1','s2','s3'].forEach((id,i)=>$(id).classList.toggle('on', i < k));
+  if (name !== 'camera') stopCam();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+
+// ---------- khung ảnh ----------
+function rr(c,x,y,w,h,r){c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function R(c,x,y,w,h,r){c.beginPath();rr(c,x,y,w,h,r)}
+
+// nạp khung qua blob để canvas không bị khóa khi xuất ảnh
+let framePromise = null;
+function loadFrame(){
+  if (!framePromise) framePromise = (async ()=>{
+    const b = await (await fetch(CONFIG.frameSrc)).blob();
+    const img = new Image(); img.src = URL.createObjectURL(b);
+    await img.decode(); frameImg = img; return img;
+  })().catch(()=>{ framePromise = null; return null; });
+  return framePromise;
+}
+loadFrame();
+
+function texts(c){
+  c.save();
+  c.textAlign='center';c.textBaseline='alphabetic';
+  c.shadowColor='rgba(6,40,70,.9)';c.shadowBlur=18;c.shadowOffsetY=3;
+  c.fillStyle='#fff';c.font='900 54px Nunito, sans-serif';c.fillText(CONFIG.program,W/2,60,960);
+  c.restore();
+  // dòng 2: ngày + hashtag vàng, căn giữa
+  c.save();
+  c.textBaseline='alphabetic';c.textAlign='left';
+  c.font='800 30px Nunito, sans-serif';const dw=c.measureText(CONFIG.date).width;
+  c.font='900 30px Nunito, sans-serif';const pw=Math.min(c.measureText(CONFIG.hashtag).width+40, 640-dw);
+  const gap=CONFIG.date?18:0, x0=W/2-(dw+gap+pw)/2, py=72, ph=40;
+  c.shadowColor='rgba(6,50,90,.55)';c.shadowBlur=10;
+  c.fillStyle='#fff';c.font='800 30px Nunito, sans-serif';c.fillText(CONFIG.date,x0,py+31);
+  c.shadowColor='transparent';
+  const px=x0+dw+gap;
+  c.fillStyle='#d99a00';R(c,px,py+4,pw,ph,21);c.fill();
+  c.fillStyle='#ffc531';R(c,px,py,pw,ph,21);c.fill();
+  c.fillStyle='#0b2338';c.font='900 30px Nunito, sans-serif';c.fillText(CONFIG.hashtag,px+20,py+30,pw-40);
+  c.restore();
+}
+// lớp khung đè lên ảnh (ô ảnh của frame.png trong suốt)
+function drawFrame(c){
+  if (frameImg) c.drawImage(frameImg,0,0,W,H);
+  else { c.fillStyle='#1593e6'; c.beginPath(); c.rect(0,0,W,H); rr(c,HOLE.x,HOLE.y,HOLE.w,HOLE.h,HOLE.r); c.fill('evenodd'); }
+  texts(c);
+}
+async function fontsReady(){try{await Promise.race([document.fonts.load('900 64px Nunito'),new Promise(r=>setTimeout(r,1500))])}catch(e){}}
+async function ready(){ await Promise.all([fontsReady(), Promise.race([loadFrame(), new Promise(r=>setTimeout(r,4000))])]); }
+
+function compose(src, sw, sh, mirror){
+  const c=$('work').getContext('2d');
+  const {x,y,w,h}=HOLE;
+  c.clearRect(0,0,W,H);c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  const sc=Math.max(w/sw,h/sh),dw=sw*sc,dh=sh*sc;
+  c.save();R(c,x,y,w,h,HOLE.r);c.clip();
+  if (mirror){c.translate(x+w/2,0);c.scale(-1,1);c.translate(-(x+w/2),0)}
+  c.drawImage(src,x+(w-dw)/2,y+(h-dh)*0.28,dw,dh);c.restore();
+  drawFrame(c);
+  return new Promise(res=>$('work').toBlob(b=>res(b),'image/jpeg',0.9));
+}
+// giữ ảnh gốc để lật lại khi cần
+let last=null;
+async function shoot(src,w,h,mirror){ last={src,w,h,mirror}; finish(await compose(src,w,h,mirror)); }
+async function finish(b){
+  blob=b;
+  const old=$('shot').src; if(old.startsWith('blob:')) URL.revokeObjectURL(old);
+  $('shot').src=URL.createObjectURL(b);
+  $('manual').hidden=true;$('saveMsg').textContent='';$('demoBox').hidden=true;$('shareMsg').textContent='';$('share2').hidden=true;pickCaption();
+  go('result');
+}
+
+// ---------- camera ----------
+async function startCam(){
+  stopCam();
+  stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1440},height:{ideal:1800}},audio:false});
+  const v=$('vid'); v.srcObject=stream; v.classList.toggle('mirror',facing==='user');
+  await v.play().catch(()=>{});
+}
+function stopCam(){ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null} }
+
+$('openCam').addEventListener('click', async ()=>{
+  if (!navigator.mediaDevices?.getUserMedia){ go('nocam'); return; }
+  try { await ready(); await startCam(); const o=$('ov').getContext('2d'); o.clearRect(0,0,W,H); drawFrame(o); go('camera'); }
+  catch(e){ go('nocam'); }
+});
+$('flip').addEventListener('click', async ()=>{
+  facing = facing==='user' ? 'environment' : 'user';
+  try{ await startCam() }catch(e){ facing='user'; try{await startCam()}catch(_){go('nocam')} }
+});
+$('timer').addEventListener('click', ()=>{ timerOn=!timerOn; $('timer').setAttribute('aria-pressed', String(timerOn)); });
+$('camBack').addEventListener('click', ()=>go('welcome'));
+let busy=false;
+$('snap').addEventListener('click', async ()=>{
+  if (busy) return; busy=true;
+  try{
+    if (timerOn){ for (let n=3;n>0;n--){ $('count').textContent=n; await new Promise(r=>setTimeout(r,1000)); } $('count').textContent=''; }
+    const v=$('vid'); if(!v.videoWidth) throw 0;
+    const fr=document.createElement('canvas'); fr.width=v.videoWidth; fr.height=v.videoHeight; fr.getContext('2d').drawImage(v,0,0);
+    await shoot(fr, fr.width, fr.height, facing==='user');
+  } catch(e){ go('nocam'); } finally { busy=false; $('count').textContent=''; }
+});
+
+// ---------- ảnh từ file (chụp bằng app camera hoặc thư viện) ----------
+function fromFile(e){
+  const selfie = e.target.id==='snapFile';   // chụp bằng camera trước của máy: lật như soi gương cho giống lúc xem
+  const f=e.target.files?.[0]; e.target.value=''; if(!f) return;
+  const url=URL.createObjectURL(f), img=new Image();
+  img.onload=async ()=>{ await ready(); await shoot(img,img.naturalWidth,img.naturalHeight,selfie); URL.revokeObjectURL(url); };
+  img.onerror=()=>{ URL.revokeObjectURL(url); alertBox('Không đọc được ảnh này, bạn thử ảnh khác nhé.'); };
+  img.src=url;
+}
+function alertBox(msg){ go('nocam'); $('nocam').querySelector('.box p').textContent=msg; }
+$('pick').addEventListener('change', fromFile);
+$('snapFile').addEventListener('change', fromFile);
+
+// ---------- đăng: chép caption + mở bảng chia sẻ của điện thoại (gửi ảnh 4:5 sang app Facebook) ----------
+const shotFile=()=>new File([blob], CONFIG.fileName, {type:'image/jpeg'});
+function showMock(){   // khung xem demo chặn chia sẻ: mô phỏng khung đăng bài với caption đã dán
+  $('pImg').src=$('shot').src; $('pText').textContent=caption();
+  $('demoBox').hidden=false; $('demoBox').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+async function openShare(){
+  await navigator.share({files:[shotFile()]});
+  go('gift');   // đăng xong: sang màn nhận cẩm nang
+}
+$('share').addEventListener('click', async ()=>{
+  if (!blob) return;
+  copyText(caption());   // facebook không cho điền sẵn chữ: chép để phụ huynh dán
+  let canFile=false; try{ canFile=!!navigator.canShare?.({files:[shotFile()]}); }catch(e){}
+  if (!canFile){
+    if (CONFIG.demo) return showMock();
+    $('shareMsg').textContent='Máy này chưa đăng thẳng được. Lưu ảnh rồi tự đăng nhé, caption đã chép sẵn.';
+    $('manual').hidden=false; return;
+  }
+  try{ await openShare(); }
+  catch(e){
+    if (e?.name==='AbortError'){ $('shareMsg').textContent='Caption đã chép sẵn. Bấm lại nút khi bạn sẵn sàng.'; return; }
+    if (CONFIG.demo) return showMock();
+    // một số máy không cho vừa chép vừa mở chia sẻ trong 1 lần bấm: tách thành nút thứ 2
+    $('shareMsg').textContent='Đã chép caption. Bấm tiếp nút dưới để mở Facebook.';
+    $('share2').hidden=false;
+  }
+});
+$('share2').addEventListener('click', async ()=>{
+  try{ await openShare(); }
+  catch(e){ if (e?.name!=='AbortError'){ $('shareMsg').textContent='Không mở được, bạn lưu ảnh để tự đăng nhé.'; $('manual').hidden=false; } }
+});
+$('copyCap').addEventListener('click', ()=>{ copyText(caption()); $('saveMsg').textContent='✓ Đã chép caption.'; });
+$('mockPost').addEventListener('click', ()=>go('gift'));
+$('other').addEventListener('click', ()=>{ $('manual').hidden=false; $('manual').scrollIntoView({behavior:'smooth',block:'nearest'}); });
+$('save').addEventListener('click', async ()=>{
+  if (!blob) return;
+  $('saveMsg').textContent='';
+  if (downloads){
+    try{ await downloads.save({filename:CONFIG.fileName, data:blob}); $('saveMsg').textContent='✓ Đã lưu ảnh.'; }
+    catch(e){ $('saveMsg').textContent = e?.code==='declined' ? 'Bạn đã huỷ lưu. Có thể nhấn giữ vào ảnh để lưu.' : 'Không lưu được ở đây, bạn nhấn giữ vào ảnh rồi chọn Lưu ảnh nhé.'; }
+    return;
+  }
+  if (window.top === window.self){
+    const a=document.createElement('a'); a.href=$('shot').src; a.download=CONFIG.fileName; document.body.appendChild(a); a.click(); a.remove();
+    $('saveMsg').textContent='✓ Đã lưu ảnh. Nếu không thấy, nhấn giữ vào ảnh để lưu.';
+  } else {
+    $('saveMsg').textContent='Nhấn giữ vào ảnh ở trên rồi chọn Lưu ảnh nhé.';
+  }
+});
+$('retake').addEventListener('click', ()=>go('welcome'));
+$('done').addEventListener('click', ()=>go('gift'));
+$('again').addEventListener('click', ()=>go('welcome'));
+
+// lưu ảnh qua trình xem Claude khi có
+if (window.claude?.use) window.claude.use('downloads').then(d=>{downloads=d}).catch(()=>{});
+}
+</script>
+</body>
+</html>
