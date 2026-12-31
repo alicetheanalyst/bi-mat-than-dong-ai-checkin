@@ -13,10 +13,9 @@
    PICTURE: robot 3D trên nền công nghệ ở màn chào; chính ảnh phụ huynh trong khung robot ở các bước sau
    COLOUR and TYPE: màu theo trang chủ bimatthandongai.com (navy, vàng chanh, đỏ, giấy kem); Nunito 900
    LAYOUT: một cột cho điện thoại, nút to ở đáy tầm ngón cái, thanh 3 bước ở trên */
-:root{color-scheme:light dark;
---bg:light-dark(#F5F4EF,#0B1438);--card:light-dark(#ffffff,#151F4D);--ink:light-dark(#0E1220,#F5F4EF);--soft:light-dark(#5F6474,#C7CCE6);
---blue:#C1272D;--blueD:#8E171C;--sun:#DDF95E;--sunD:#A9C634;--coral:#C1272D;--coralD:#8E171C;--line:light-dark(#DAD7CC,#2E3B78);--mark:light-dark(#C1272D,#DDF95E)} /* màu theo bimatthandongai.com; --blue = màu nút chính (đỏ) */
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:only light; /* luôn nền kem như trang chủ, không theo dark mode của máy: nền navy trùng khung navy */
+--bg:#F5F4EF;--card:#ffffff;--ink:#0E1220;--soft:#5F6474;
+--blue:#C1272D;--blueD:#8E171C;--sun:#DDF95E;--sunD:#A9C634;--coral:#C1272D;--coralD:#8E171C;--line:#DAD7CC;--mark:#C1272D} /* màu theo bimatthandongai.com; --blue = màu nút chính (đỏ) */
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -76,11 +75,11 @@ ol.how{margin:6px 0 0;padding-left:22px}ol.how li{margin:4px 0}
 .demo{font-size:13px;color:var(--soft);text-align:center;margin-top:14px}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.post{background:light-dark(#fff,#0E1220);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
+.post{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
 .pHead{font-size:14px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:8px}
 .pText{font-size:15px}.pTag{color:#1877f2;font-weight:800;margin:4px 0 8px}
 .pCard{border:1px solid var(--line);border-radius:10px;overflow:hidden}.pCard img{display:block;width:100%}
-.pMeta{padding:8px 10px;display:flex;flex-direction:column;background:light-dark(#F5F4EF,#151F4D)}
+.pMeta{padding:8px 10px;display:flex;flex-direction:column;background:#F5F4EF}
 .url{font:13px/1.4 ui-monospace,monospace;overflow-wrap:anywhere;margin:6px 0 0}
 .steps3{margin:-4px 0 0;padding:10px 14px 10px 34px;background:var(--card);border-radius:14px;font-size:14px;line-height:1.5}
 .steps3 li::marker{font-weight:900;color:var(--mark)}
@@ -306,6 +305,8 @@ function texts(c){
 function drawFrame(c){
   if (frameImg) c.drawImage(frameImg,0,0,W,H);
   else { c.fillStyle='#0B1438'; c.beginPath(); c.rect(0,0,W,H); rr(c,HOLE.x,HOLE.y,HOLE.w,HOLE.h,HOLE.r); c.fill('evenodd'); }
+  // viền kem quanh ô ảnh: ảnh nào (kể cả ảnh tối/xanh) cũng tách khỏi khung navy
+  c.save();c.strokeStyle='#F5F4EF';c.lineWidth=10;R(c,20,140,1040,981,34);c.stroke();c.restore();
   texts(c);
 }
 async function fontsReady(){try{await Promise.race([document.fonts.load('900 64px Nunito',CONFIG.program),new Promise(r=>setTimeout(r,1500))])}catch(e){}}
