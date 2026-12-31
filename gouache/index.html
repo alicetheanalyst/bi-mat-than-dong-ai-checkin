@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check-in Bí mật thần đồng AI - bản gouache</title>
-<meta name="claude:search" content="Demo web app photobooth check-in tự phục vụ cho hội thảo phụ huynh. Phụ huynh mở trên điện thoại, chụp ảnh, ảnh được ghép ngay vào khung chương trình có robot và hai bạn nhỏ 3D nhỏ ở dải dưới, ô ảnh lớn, rồi bấm một nút để mở sẵn bài đăng Facebook có ảnh và hashtag, đăng xong thì nhận quà. Giao diện xanh trời tươi sáng, minh họa robot cùng hai bạn nhỏ, bóng đèn ý tưởng, tên lửa vẽ tay kiểu tranh sách thiếu nhi gouache, nút bo tròn to.">
+<meta name="claude:search" content="Demo web app photobooth check-in tự phục vụ cho hội thảo phụ huynh. Phụ huynh mở trên điện thoại, chụp ảnh, ảnh được ghép ngay vào khung chương trình có robot và hai bạn nhỏ ở dải dưới, ô ảnh lớn, rồi bấm một nút để mở sẵn bài đăng Facebook có ảnh và hashtag, đăng xong thì nhận quà. Giao diện xanh navy, vàng chanh và đỏ trên nền giấy kem, minh họa robot cùng hai bạn nhỏ, bóng đèn ý tưởng, tên lửa vẽ tay kiểu tranh sách thiếu nhi gouache, nút bo tròn to.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap">
 <style>
 /* VOICE: vui, nhanh, rõ như một app học tập cho trẻ; mỗi màn hình chỉ một việc
    IDEA: tấm vé check-in sự kiện có khung ảnh, đi qua 3 trạm: Chụp, Đăng, Nhận cẩm nang
-   PICTURE: robot 3D trên nền công nghệ ở màn chào; chính ảnh phụ huynh trong khung robot ở các bước sau
-   COLOUR and TYPE: xanh trời đậm làm nền, vàng nắng làm điểm nhấn, san hô cho nút phụ; Nunito 900
+   PICTURE: tranh gouache robot và hai bạn nhỏ ở màn chào; chính ảnh phụ huynh trong khung robot ở các bước sau
+   COLOUR and TYPE: màu theo trang chủ bimatthandongai.com (navy, vàng chanh, đỏ, giấy kem); Nunito 900
    LAYOUT: một cột cho điện thoại, nút to ở đáy tầm ngón cái, thanh 3 bước ở trên */
 :root{color-scheme:light dark;
---bg:light-dark(#eaf6ff,#0b2338);--card:light-dark(#ffffff,#12324f);--ink:light-dark(#0b2338,#eef7ff);--soft:light-dark(#4f6478,#a9c1d6);
---blue:#1593e6;--blueD:#0a6db0;--sun:#ffc531;--sunD:#d99a00;--coral:#ff6b5a;--coralD:#d1493a;--line:light-dark(#d4e6f5,#21486b)}
+--bg:light-dark(#F5F4EF,#0B1438);--card:light-dark(#ffffff,#151F4D);--ink:light-dark(#0E1220,#F5F4EF);--soft:light-dark(#5F6474,#C7CCE6);
+--blue:#C1272D;--blueD:#8E171C;--sun:#DDF95E;--sunD:#A9C634;--coral:#C1272D;--coralD:#8E171C;--line:light-dark(#DAD7CC,#2E3B78);--mark:light-dark(#C1272D,#DDF95E)} /* màu theo bimatthandongai.com; --blue = màu nút chính (đỏ) */
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -24,7 +24,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,sys
 .app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:16px 16px 24px}
 .steps{display:flex;gap:6px;align-items:center;margin-bottom:14px}
 .steps span{flex:1;height:10px;border-radius:99px;background:var(--line);transition:background .3s}
-.steps span.on{background:var(--sun)}
+.steps span.on{background:var(--mark)}
 .screen{display:none;flex:1;flex-direction:column;gap:14px}
 .screen.on{display:flex;animation:pop .28s ease-out}
 @keyframes pop{from{opacity:0;transform:translateY(10px)}}
@@ -32,29 +32,29 @@ body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,sys
 h1{font-size:34px;line-height:1.05;font-weight:900;margin:0;text-wrap:balance}
 h2{font-size:26px;line-height:1.1;font-weight:900;margin:0;text-wrap:balance}
 p{margin:0}.soft{color:var(--soft)}.small{font-size:13px}
-.hero{background:linear-gradient(180deg,#4fc0ee,#1593e6 55%,#0f7fcd);color:#fff;border-radius:28px;overflow:hidden;position:relative;box-shadow:0 10px 30px #0a6db040}
+.hero{background:#0B1438;color:#fff;border-radius:28px;overflow:hidden;position:relative;box-shadow:0 10px 30px #0B143840}
 .hero img{display:block;width:100%;height:auto;aspect-ratio:1080/603;object-fit:cover}
-.hero .txt{position:absolute;left:0;right:0;top:0;padding:18px 20px 40px;background:linear-gradient(180deg,#0a4f8acc,#0a4f8a00)}
-.hero h1{color:#fff;text-shadow:0 2px 10px #06325a80}
-.hero .sub{margin-top:4px;text-shadow:0 1px 6px #06325a90}
-.hero .tag{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;bottom:12px;background:var(--sun);color:#0b2338;font-weight:900;border-radius:99px;padding:6px 14px;box-shadow:0 4px 0 var(--sunD)}
+.hero .txt{position:absolute;left:0;right:0;top:0;padding:18px 20px 40px;background:linear-gradient(180deg,#0B1438cc,#0B143800)}
+.hero h1{color:#fff;text-shadow:0 2px 10px #0B143880}
+.hero .sub{margin-top:4px;text-shadow:0 1px 6px #0B143890}
+.hero .tag{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;bottom:12px;background:var(--sun);color:#0E1220;font-weight:900;border-radius:99px;padding:6px 14px;box-shadow:0 4px 0 var(--sunD)}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .trio div{background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;padding:10px 6px;text-align:center;font-weight:800;font-size:14px}
-.trio b{display:block;font-size:22px;color:var(--blue)}
+.trio b{display:block;font-size:22px;color:var(--mark)}
 .giftcard{display:flex;gap:14px;align-items:center;background:var(--card);border:2px solid var(--sun);border-radius:20px;padding:14px 16px}
-.giftcard .book{flex:none;width:96px;height:96px;border-radius:20px;box-shadow:0 6px 16px #0a6db040}
+.giftcard .book{flex:none;width:96px;height:96px;border-radius:20px;box-shadow:0 6px 16px #0B143840}
 .giftcard b{display:block;font-size:19px;line-height:1.2;margin:4px 0}
-.glabel{display:inline-block;background:var(--sun);color:#0b2338;font-weight:900;font-size:13px;border-radius:99px;padding:2px 10px}
+.glabel{display:inline-block;background:var(--sun);color:#0E1220;font-weight:900;font-size:13px;border-radius:99px;padding:2px 10px}
 .btn{appearance:none;border:0;font:900 19px/1 Nunito,system-ui,sans-serif;border-radius:18px;padding:19px 18px;width:100%;cursor:pointer;color:#fff;background:var(--blue);box-shadow:0 5px 0 var(--blueD);transition:transform .08s,box-shadow .08s;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;text-decoration:none;min-height:58px}
 .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--blueD)}
 .btn:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
-.btn.sun{background:var(--sun);color:#0b2338;box-shadow:0 5px 0 var(--sunD)}.btn.sun:active{box-shadow:0 1px 0 var(--sunD)}
+.btn.sun{background:var(--sun);color:#0E1220;box-shadow:0 5px 0 var(--sunD)}.btn.sun:active{box-shadow:0 1px 0 var(--sunD)}
 .btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);font-size:17px;padding:15px}
 .btn.fb{background:#1877f2;box-shadow:0 5px 0 #0d55b5}
 .row{display:flex;gap:10px}.row>*{flex:1}
 .push{margin-top:auto;display:flex;flex-direction:column;gap:12px}
 .cam{position:relative;border-radius:24px;overflow:hidden;background:#000;aspect-ratio:4/5}
-.cam{background:#1593e6}
+.cam{background:#0B1438}
 .cam video{position:absolute;left:1.85%;top:9.48%;width:96.3%;height:72.59%;object-fit:cover;object-position:50% 28%}
 .cam video.mirror{transform:scaleX(-1)}
 .cam .ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -63,27 +63,27 @@ p{margin:0}.soft{color:var(--soft)}.small{font-size:13px}
 .shutter:active{transform:scale(.94)}.shutter:focus-visible{outline:4px solid var(--sun);outline-offset:6px}
 .tools{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .pill{appearance:none;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 15px Nunito,sans-serif;border-radius:99px;padding:10px 14px;min-height:44px;cursor:pointer}
-.pill[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#0b2338}
-.shot{width:100%;border-radius:20px;display:block;box-shadow:0 8px 24px #0b233833;background:var(--card)}
+.pill[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#0E1220}
+.shot{width:100%;border-radius:20px;display:block;box-shadow:0 8px 24px #0E122033;background:var(--card)}
 .box{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 16px}
 ol.how{margin:6px 0 0;padding-left:22px}ol.how li{margin:4px 0}
 .warn{border-color:var(--coral)}
-.gift .book{width:170px;height:170px;display:block;margin:4px auto 0;border-radius:32px;box-shadow:0 10px 28px #0a6db050}
+.gift .book{width:170px;height:170px;display:block;margin:4px auto 0;border-radius:32px;box-shadow:0 10px 28px #0B143850}
 .step{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:-4px}
-.step .num{flex:none;width:32px;height:32px;border-radius:50%;background:var(--sun);color:#0b2338;font-weight:900;display:grid;place-items:center}
+.step .num{flex:none;width:32px;height:32px;border-radius:50%;background:var(--sun);color:#0E1220;font-weight:900;display:grid;place-items:center}
 .step.done .num{background:#22b35e;color:#fff}.step.done .num::before{content:"✓"}.step.done .num{font-size:0}.step.done .num::before{font-size:18px}
-.btn.msg{background:linear-gradient(135deg,#00b2ff,#7a5cff);box-shadow:0 5px 0 #4b3bb8}
+.btn.msg{background:var(--blue)}
 .demo{font-size:13px;color:var(--soft);text-align:center;margin-top:14px}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.post{background:light-dark(#fff,#0f2a43);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
+.post{background:light-dark(#fff,#0E1220);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
 .pHead{font-size:14px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:8px}
 .pText{font-size:15px}.pTag{color:#1877f2;font-weight:800;margin:4px 0 8px}
 .pCard{border:1px solid var(--line);border-radius:10px;overflow:hidden}.pCard img{display:block;width:100%}
-.pMeta{padding:8px 10px;display:flex;flex-direction:column;background:light-dark(#f0f2f5,#18344f)}
+.pMeta{padding:8px 10px;display:flex;flex-direction:column;background:light-dark(#F5F4EF,#151F4D)}
 .url{font:13px/1.4 ui-monospace,monospace;overflow-wrap:anywhere;margin:6px 0 0}
 .steps3{margin:-4px 0 0;padding:10px 14px 10px 34px;background:var(--card);border-radius:14px;font-size:14px;line-height:1.5}
-.steps3 li::marker{font-weight:900;color:var(--sun)}
+.steps3 li::marker{font-weight:900;color:var(--mark)}
 .capbox{background:var(--card);border:2px dashed var(--sun);border-radius:16px;padding:12px 14px}
 .capbox p{margin:8px 0 0;font-size:15px;line-height:1.45}
 .linkish{appearance:none;background:none;border:0;color:var(--soft);font:800 15px Nunito,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px}
@@ -96,7 +96,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
   <!-- 1. Chào -->
   <section class="screen on" id="welcome">
     <div class="hero">
-      <img src="hero-gouache-4.jpg" alt="" width="1080" height="603">
+      <img src="hero-gouache-5.jpg" alt="" width="1080" height="603">
       <div class="txt">
         <h1>Bí mật thần đồng AI</h1>
       </div>
@@ -104,7 +104,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
     </div>
     <div class="trio"><div><b>1</b>Chụp</div><div><b>2</b>Đăng</div><div><b>3</b>Nhận cẩm nang</div></div>
     <div class="giftcard">
-      <img class="book" src="camnang-gouache.jpg" alt="" width="360" height="360">
+      <img class="book" src="camnang-gouache-5.jpg" alt="" width="360" height="360">
       <div>
         <span class="glabel">Quà tặng khi check-in</span>
         <b>Cẩm nang “30 dự án khởi nghiệp AI”</b>
@@ -190,7 +190,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
   <!-- 4. Nhận cẩm nang -->
   <section class="screen" id="gift">
     <div class="gift" aria-hidden="true">
-      <img class="book" src="camnang-gouache.jpg" alt="" width="360" height="360">
+      <img class="book" src="camnang-gouache-5.jpg" alt="" width="360" height="360">
     </div>
     <h2 style="text-align:center">Đăng xong rồi! Nhận ngay cẩm nang “30 dự án khởi nghiệp AI”</h2>
     <div class="step" id="stepEbook">
@@ -216,7 +216,7 @@ const CONFIG = {
   program: 'BÍ MẬT THẦN ĐỒNG AI',
   date: '',                              // để trống: không in ngày lên ảnh
   fileName: 'than-dong-ai-checkin.jpg',
-  frameSrc: 'frame-gouache-4.webp',             // khung 1080x1350, ô ảnh trong suốt, nhân vật nhỏ ở dải dưới, ô ảnh lớn
+  frameSrc: 'frame-gouache-5.webp',             // khung 1080x1350, ô ảnh trong suốt, nhân vật nhỏ ở dải dưới, ô ảnh lớn
   demo: window.top !== window.self,      // trong khung xem claude.ai: mô phỏng; trên trang thật: chạy thật
   messengerUrl: 'https://m.me/?ref=checkin-20-12',            // tạm: https://m.me/<username-fanpage>?ref=checkin-20-12
   captions: [                            // kho caption: mỗi ảnh lấy ngẫu nhiên 1 câu, hashtag tự gắn ở cuối
@@ -284,7 +284,7 @@ loadFrame();
 function texts(c){
   c.save();
   c.textAlign='center';c.textBaseline='alphabetic';
-  c.shadowColor='rgba(6,40,70,.9)';c.shadowBlur=18;c.shadowOffsetY=3;
+  c.shadowColor='rgba(11,20,56,.9)';c.shadowBlur=18;c.shadowOffsetY=3;
   c.fillStyle='#fff';c.font='900 54px Nunito, sans-serif';c.fillText(CONFIG.program,W/2,60,960);
   c.restore();
   // dòng 2: ngày + hashtag vàng, căn giữa
@@ -293,22 +293,22 @@ function texts(c){
   c.font='800 30px Nunito, sans-serif';const dw=c.measureText(CONFIG.date).width;
   c.font='900 30px Nunito, sans-serif';const pw=Math.min(c.measureText(CONFIG.hashtag).width+40, 640-dw);
   const gap=CONFIG.date?18:0, x0=W/2-(dw+gap+pw)/2, py=72, ph=40;
-  c.shadowColor='rgba(6,50,90,.55)';c.shadowBlur=10;
+  c.shadowColor='rgba(11,20,56,.55)';c.shadowBlur=10;
   c.fillStyle='#fff';c.font='800 30px Nunito, sans-serif';c.fillText(CONFIG.date,x0,py+31);
   c.shadowColor='transparent';
   const px=x0+dw+gap;
-  c.fillStyle='#d99a00';R(c,px,py+4,pw,ph,21);c.fill();
-  c.fillStyle='#ffc531';R(c,px,py,pw,ph,21);c.fill();
-  c.fillStyle='#0b2338';c.font='900 30px Nunito, sans-serif';c.fillText(CONFIG.hashtag,px+20,py+30,pw-40);
+  c.fillStyle='#A9C634';R(c,px,py+4,pw,ph,21);c.fill();
+  c.fillStyle='#DDF95E';R(c,px,py,pw,ph,21);c.fill();
+  c.fillStyle='#0E1220';c.font='900 30px Nunito, sans-serif';c.fillText(CONFIG.hashtag,px+20,py+30,pw-40);
   c.restore();
 }
 // lớp khung đè lên ảnh (ô ảnh của frame.png trong suốt)
 function drawFrame(c){
   if (frameImg) c.drawImage(frameImg,0,0,W,H);
-  else { c.fillStyle='#1593e6'; c.beginPath(); c.rect(0,0,W,H); rr(c,HOLE.x,HOLE.y,HOLE.w,HOLE.h,HOLE.r); c.fill('evenodd'); }
+  else { c.fillStyle='#0B1438'; c.beginPath(); c.rect(0,0,W,H); rr(c,HOLE.x,HOLE.y,HOLE.w,HOLE.h,HOLE.r); c.fill('evenodd'); }
   texts(c);
 }
-async function fontsReady(){try{await Promise.race([document.fonts.load('900 64px Nunito'),new Promise(r=>setTimeout(r,1500))])}catch(e){}}
+async function fontsReady(){try{await Promise.race([document.fonts.load('900 64px Nunito',CONFIG.program),new Promise(r=>setTimeout(r,1500))])}catch(e){}}
 async function ready(){ await Promise.all([fontsReady(), Promise.race([loadFrame(), new Promise(r=>setTimeout(r,4000))])]); }
 
 function compose(src, sw, sh, mirror){
